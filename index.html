@@ -1,0 +1,1729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plumbing Cost &amp; Estimate Builder</title>
+<style>
+  :root {
+    --bg: #f6f4fc;
+    --panel: #ffffff;
+    --ink: #211a33;
+    --muted: #6c6485;
+    --border: #e4ddf2;
+    --accent: #6d28d9;
+    --accent-dark: #5b21b6;
+    --accent-soft: #ede9fe;
+    --accent-softer: #f5f3ff;
+    --violet-deep: #4c1d95;
+    --danger: #b91c1c;
+    --success: #047857;
+    --warning: #b45309;
+    --shadow: 0 14px 34px rgba(76, 29, 149, 0.09);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  .topbar {
+    background: linear-gradient(120deg, #4c1d95 0%, #6d28d9 58%, #7c3aed 100%);
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.22);
+    font-size: 22px;
+  }
+  .brand strong { display: block; font-size: 16px; letter-spacing: -0.01em; }
+  .brand small { color: #e9dfff; font-size: 12px; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-btn {
+    background: transparent;
+    color: #e9dfff;
+    border: 1px solid transparent;
+    padding: 9px 13px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  .nav-btn.active { background: #fff; color: var(--violet-deep); border-color: #fff; }
+  .app { max-width: 1180px; margin: 0 auto; padding: 24px; }
+  .view-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 4px 0 18px;
+  }
+  h1 { font-size: 27px; margin: 0 0 4px; letter-spacing: -0.02em; }
+  h2 { font-size: 18px; margin: 0 0 12px; letter-spacing: -0.01em; }
+  h3 { font-size: 15px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  .hint, .muted { color: var(--muted); font-size: 13px; }
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .button-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-weight: 600;
+  }
+  button:hover { background: var(--accent-softer); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-dark); }
+  button.danger { color: var(--danger); border-color: #f3d0cf; }
+  button.small { padding: 6px 10px; font-size: 13px; }
+  button.icon { padding: 5px 8px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .toolbar input, .toolbar select { max-width: 320px; flex: 1 1 220px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #d9d0e8;
+    border-radius: 10px;
+    background: #fff;
+    color: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid rgba(109, 40, 217, 0.18);
+    border-color: var(--accent);
+  }
+  textarea { min-height: 70px; }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #3b3252;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .check-row input { width: auto; }
+  .num, th.num { text-align: right; white-space: nowrap; }
+  .table-card { padding: 0; overflow: hidden; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  th, td { text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #f8f5ff; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #fbf9ff; }
+  .empty { padding: 28px; text-align: center; color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--violet-deep);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: capitalize;
+  }
+  .badge.status-sent { background: #e0e7ff; color: #3730a3; }
+  .badge.status-accepted { background: #d1fae5; color: #065f46; }
+  .badge.status-rejected { background: #fee2e2; color: #991b1b; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .span-2 { grid-column: 1 / -1; }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .totals {
+    background: linear-gradient(180deg, #fbf9ff, #f5f3ff);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  .total-row.strong { font-weight: 700; }
+  .total-row.big {
+    font-size: 19px;
+    font-weight: 800;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+    padding-top: 12px;
+    color: var(--violet-deep);
+  }
+  .line-head {
+    display: grid;
+    grid-template-columns: 2fr 0.6fr 0.8fr 1fr 0.8fr 0.8fr auto;
+    gap: 10px;
+    padding: 0 4px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    font-weight: 800;
+  }
+  .line-row {
+    display: grid;
+    grid-template-columns: 2fr 0.6fr 0.8fr 1fr 0.8fr 0.8fr auto;
+    gap: 10px;
+    align-items: end;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fbf9ff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .line-row label { font-size: 11px; }
+  .other-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 0.8fr auto;
+    gap: 10px;
+    align-items: end;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: #fbf9ff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .other-row label { font-size: 11px; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,25,35,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: auto;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  }
+  .modal h2 { margin-top: 0; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .check-list {
+    display: grid;
+    gap: 6px;
+    max-height: 260px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    margin: 10px 0;
+  }
+  .check-list label {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+  }
+  .check-list input[type="checkbox"] { width: auto; }
+  .pick-list { display: grid; gap: 6px; max-height: 60vh; overflow: auto; }
+  .pick-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .pick-item button { white-space: nowrap; }
+  .sticky-actions {
+    position: sticky;
+    bottom: 0;
+    background: rgba(246, 244, 252, 0.96);
+    padding: 12px 0;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .spacer { flex: 1; }
+  .hero {
+    display: grid;
+    grid-template-columns: 1.65fr 0.9fr;
+    gap: 22px;
+    background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 58%, #7c3aed 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 20px 50px rgba(76, 29, 149, 0.22);
+  }
+  .hero h1 {
+    color: #fff;
+    font-size: clamp(26px, 3.4vw, 38px);
+    line-height: 1.1;
+    max-width: 760px;
+    margin: 0 0 10px;
+  }
+  .hero p { color: #e9dfff; margin: 0 0 18px; max-width: 620px; }
+  .hero .eyebrow { color: #ddd6fe; }
+  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .hero-btn.primary { background: #fff; color: var(--violet-deep); }
+  .hero-btn.secondary {
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.45);
+  }
+  .hero-btn:hover { transform: translateY(-1px); }
+  .hero-panel {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 18px;
+    padding: 18px;
+  }
+  .mini-label {
+    margin: 0 0 8px;
+    color: #ddd6fe;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .quick-list { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+  .quick-list li { display: flex; gap: 10px; color: #f5f0ff; font-size: 14px; }
+  .quick-list li > span {
+    flex: 0 0 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .hero-panel .button { width: 100%; justify-content: center; }
+  .button.light {
+    background: #fff;
+    color: var(--violet-deep);
+    border: 0;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .stat-card span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .stat-card strong {
+    display: block;
+    font-size: 28px;
+    line-height: 1.1;
+    margin: 8px 0 2px;
+    color: var(--violet-deep);
+  }
+  .stat-card small { color: var(--muted); font-size: 12px; }
+  .split {
+    display: grid;
+    grid-template-columns: 1.55fr 0.85fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .stepper {
+    list-style: none;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 0;
+    margin: 0 0 18px;
+  }
+  .stepper li { display: flex; }
+  .stepper button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .stepper .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--violet-deep);
+    font-size: 12px;
+  }
+  .stepper li.active button {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .stepper li.active .step-num { background: #fff; color: var(--accent); }
+  .stepper li.done button { background: var(--accent-soft); border-color: #ddd6fe; color: var(--violet-deep); }
+  .stepper li.done .step-num { background: var(--accent); color: #fff; }
+  .step-panel[hidden] { display: none; }
+  .step-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .review-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 0.9fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .review-table th, .review-table td { padding: 9px 10px; font-size: 13px; }
+  .warning {
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+  .print-area { display: none; }
+  @media (max-width: 800px) {
+    .hero, .split, .review-grid { grid-template-columns: 1fr; }
+    .hero { padding: 22px; }
+  }
+  @media (max-width: 700px) {
+    .line-row, .other-row { grid-template-columns: 1fr 1fr; }
+    .line-row > :last-child, .other-row > :last-child { grid-column: 1 / -1; }
+    .stepper { gap: 6px; }
+    .stepper button { padding: 7px 10px; font-size: 12px; }
+    .stepper .step-name { display: none; }
+    .line-head { display: none; }
+    .topbar { position: relative; }
+    .app { padding: 14px; }
+  }
+  @media print {
+    .app, .modal-backdrop { display: none !important; }
+    .print-area { display: block; }
+    body { background: #fff; }
+    .print-page { max-width: 800px; margin: 0 auto; }
+    .print-page h1 { font-size: 22px; }
+    .print-page table { min-width: 0; }
+    .print-page th, .print-page td { padding: 7px 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🔧</span>
+      <div>
+        <strong id="brandName">Plumbing Cost &amp; Estimate Builder</strong>
+        <small id="brandSub">Parts costs, price increases, estimates</small>
+      </div>
+    </div>
+    <nav id="nav">
+      <button class="nav-btn active" data-nav="dashboard">Dashboard</button>
+      <button class="nav-btn" data-nav="parts">Parts</button>
+      <button class="nav-btn" data-nav="estimates">Estimates</button>
+      <button class="nav-btn" data-nav="increases">Price Increases</button>
+      <button class="nav-btn" data-nav="settings">Settings</button>
+    </nav>
+  </header>
+  <main id="view"></main>
+</div>
+
+<div id="modalBackdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="printArea" class="print-area"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "baas-plumbing-estimate-v1";
+  var app = document.getElementById("app");
+  var viewEl = document.getElementById("view");
+  var modalBackdrop = document.getElementById("modalBackdrop");
+  var modalBody = document.getElementById("modalBody");
+  var printArea = document.getElementById("printArea");
+
+  var currentView = "dashboard";
+  var editingEstimateId = null;
+  var estimateStep = 1;
+
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+  }
+
+  function num(value, fallback) {
+    var n = parseFloat(value);
+    return Number.isFinite(n) ? n : (fallback === undefined ? 0 : fallback);
+  }
+
+  function round2(n) {
+    return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  }
+
+  function money(n) {
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number.isFinite(Number(n)) ? Number(n) : 0);
+  }
+
+  function pct(n) {
+    return Number(n).toFixed(2) + "%";
+  }
+
+  function today() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function defaultData() {
+    return {
+      settings: {
+        company: "Matthew Baas Plumbing",
+        phone: "",
+        email: "",
+        address: "",
+        defaultMarkup: 25,
+        laborBillRate: 100,
+        laborCostRate: 75,
+        defaultTax: 0
+      },
+      parts: [],
+      estimates: [],
+      priceLog: []
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultData();
+      var data = JSON.parse(raw);
+      var base = defaultData();
+      return {
+        settings: Object.assign({}, base.settings, data.settings || {}),
+        parts: Array.isArray(data.parts) ? data.parts : [],
+        estimates: Array.isArray(data.estimates) ? data.estimates : [],
+        priceLog: Array.isArray(data.priceLog) ? data.priceLog : []
+      };
+    } catch (err) {
+      return defaultData();
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  var state = loadState();
+
+  function getLineMarkup(line) {
+    return line.markup === "" || line.markup === null || line.markup === undefined
+      ? num(state.settings.defaultMarkup)
+      : num(line.markup);
+  }
+
+  function calcEstimate(est) {
+    var lines = (est.lines || []).map(function (line) {
+      var qty = num(line.qty, 1);
+      var cost = num(line.cost);
+      var markup = getLineMarkup(line);
+      var lineCost = round2(qty * cost);
+      var linePrice = round2(lineCost * (1 + markup / 100));
+      return {
+        id: line.id,
+        name: line.name,
+        unit: line.unit,
+        qty: qty,
+        cost: cost,
+        markup: markup,
+        lineCost: lineCost,
+        linePrice: linePrice
+      };
+    });
+
+    var partsCost = round2(lines.reduce(function (sum, l) { return sum + l.lineCost; }, 0));
+    var partsPrice = round2(lines.reduce(function (sum, l) { return sum + l.linePrice; }, 0));
+    var partsMarkup = round2(partsPrice - partsCost);
+
+    var hours = num(est.laborHours);
+    var laborPrice = round2(hours * num(est.laborBillRate));
+    var laborCost = round2(hours * num(est.laborCostRate));
+
+    var otherCosts = (est.otherCosts || []).map(function (o) {
+      var amount = num(o.amount);
+      var markup = o.markup === "" || o.markup === null || o.markup === undefined
+        ? 0
+        : num(o.markup);
+      return {
+        id: o.id,
+        description: o.description,
+        amount: amount,
+        markup: markup,
+        cost: amount,
+        price: round2(amount * (1 + markup / 100))
+      };
+    });
+
+    var otherCost = round2(otherCosts.reduce(function (sum, o) { return sum + o.cost; }, 0));
+    var otherPrice = round2(otherCosts.reduce(function (sum, o) { return sum + o.price; }, 0));
+
+    var subtotal = round2(partsPrice + laborPrice + otherPrice);
+    var discount = round2(subtotal * num(est.discount) / 100);
+    var taxRate = est.tax === "" || est.tax === null || est.tax === undefined
+      ? num(state.settings.defaultTax)
+      : num(est.tax);
+    var taxableBase = round2(partsPrice + otherPrice - discount);
+    var tax = round2(taxableBase * taxRate / 100);
+    var total = round2(subtotal - discount + tax);
+    var totalExcludingTax = round2(total - tax);
+    var directCost = round2(partsCost + laborCost + otherCost);
+    var grossProfit = round2(totalExcludingTax - directCost);
+    var margin = totalExcludingTax > 0 ? grossProfit / totalExcludingTax : 0;
+
+    return {
+      lines: lines,
+      otherCosts: otherCosts,
+      partsCost: partsCost,
+      partsMarkup: partsMarkup,
+      partsPrice: partsPrice,
+      hours: hours,
+      laborBillRate: num(est.laborBillRate),
+      laborCostRate: num(est.laborCostRate),
+      laborPrice: laborPrice,
+      laborCost: laborCost,
+      otherCost: otherCost,
+      otherPrice: otherPrice,
+      subtotal: subtotal,
+      discount: discount,
+      taxRate: taxRate,
+      tax: tax,
+      total: total,
+      totalExcludingTax: totalExcludingTax,
+      directCost: directCost,
+      grossProfit: grossProfit,
+      margin: margin
+    };
+  }
+
+  function openModal(html) {
+    modalBody.innerHTML = html;
+    modalBackdrop.hidden = false;
+  }
+
+  function closeModal() {
+    modalBackdrop.hidden = true;
+    modalBody.innerHTML = "";
+  }
+
+  function unitOptions(selected) {
+    var units = ["each", "box", "pair", "foot", "roll", "kit", "other"];
+    return units.map(function (u) {
+      return '<option value="' + u + '"' + (u === selected ? " selected" : "") + ">" + u + "</option>";
+    }).join("");
+  }
+
+  function render() {
+    document.getElementById("brandName").textContent = state.settings.company || "Plumbing Cost & Estimate Builder";
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+      var activeNav = currentView === "estimate-editor" ? "estimates" : currentView;
+      btn.classList.toggle("active", btn.dataset.nav === activeNav);
+    });
+
+    if (currentView === "dashboard") viewEl.innerHTML = dashboardView();
+    else if (currentView === "parts") viewEl.innerHTML = partsView();
+    else if (currentView === "estimates") viewEl.innerHTML = estimatesView();
+    else if (currentView === "estimate-editor") viewEl.innerHTML = estimateEditorView();
+    else if (currentView === "increases") viewEl.innerHTML = increasesView();
+    else if (currentView === "settings") viewEl.innerHTML = settingsView();
+
+    if (currentView === "parts") attachPartFilters();
+  }
+
+  function dashboardView() {
+    var recent = state.estimates.slice().sort(function (a, b) {
+      return String(b.date || "").localeCompare(String(a.date || ""));
+    }).slice(0, 5);
+    var lastIncrease = state.priceLog.length ? state.priceLog[0] : null;
+
+    var recentRows = recent.map(function (e) {
+      var r = calcEstimate(e);
+      return "<tr>" +
+        "<td><strong>" + escapeHtml(e.customer || "No customer") + "</strong>" +
+        (e.job ? "<div>" + escapeHtml(e.job) + "</div>" : "") + "</td>" +
+        "<td>" + escapeHtml(e.date || "") + "</td>" +
+        '<td class="num">' + money(r.total) + "</td>" +
+        '<td class="num">' + pct(r.margin * 100) + "</td>" +
+        '<td class="button-row"><button class="small" data-action="open-estimate" data-id="' + e.id + '">Open</button></td>' +
+        "</tr>";
+    }).join("");
+
+    return '' +
+      '<section class="hero">' +
+        "<div>" +
+          '<p class="eyebrow">Plumbing estimating</p>' +
+          "<h1>Build the next estimate from current costs.</h1>" +
+          "<p>Start with your part costs, apply supplier increases, and see price vs. margin before you quote.</p>" +
+          '<div class="hero-actions">' +
+            '<button class="hero-btn primary" data-action="new-estimate">New estimate</button>' +
+            '<button class="hero-btn secondary" data-action="add-part">Add a part</button>' +
+          "</div>" +
+        "</div>" +
+        '<div class="hero-panel">' +
+          '<p class="mini-label">Quick start</p>' +
+          '<ol class="quick-list">' +
+            "<li><span>1</span> Add your parts and actual costs.</li>" +
+            "<li><span>2</span> Apply supplier increases when prices change.</li>" +
+            "<li><span>3</span> Build the estimate and check the margin.</li>" +
+          "</ol>" +
+          '<button class="button light" data-action="open-increase">Apply a price increase</button>' +
+        "</div>" +
+      "</section>" +
+
+      '<div class="stats">' +
+        '<div class="stat-card"><span>Estimates</span><strong>' + state.estimates.length + "</strong><small>Saved quotes</small></div>" +
+        '<div class="stat-card"><span>Parts</span><strong>' + state.parts.length + "</strong><small>Cost items</small></div>" +
+        '<div class="stat-card"><span>Price increases</span><strong>' + state.priceLog.length + "</strong><small>Logged changes</small></div>" +
+        '<div class="stat-card"><span>Default markup</span><strong>' + pct(state.settings.defaultMarkup) + "</strong><small>On parts</small></div>" +
+      "</div>" +
+
+      '<div class="split">' +
+        '<section class="card">' +
+          '<div class="card-head"><h2>Recent estimates</h2><button class="small" data-nav="estimates">View all</button></div>' +
+          (recent.length
+            ? '<div class="table-wrap"><table class="review-table"><thead><tr><th>Customer / job</th><th>Date</th><th class="num">Total</th><th class="num">Margin</th><th></th></tr></thead><tbody>' + recentRows + "</tbody></table></div>"
+            : '<div class="empty">No estimates yet. Create one and add parts from your cost list.</div>') +
+        "</section>" +
+        '<section class="card">' +
+          "<h2>Cost check</h2>" +
+          '<p class="hint">Default parts markup</p>' +
+          "<p style=\"font-size:20px;font-weight:800;color:var(--violet-deep);margin:0 0 12px;\">" + pct(state.settings.defaultMarkup) + "</p>" +
+          '<p class="hint">Labor rates</p>' +
+          "<p style=\"margin:0 0 12px;\">" + money(state.settings.laborBillRate) + " bill / " + money(state.settings.laborCostRate) + " cost per hour</p>" +
+          '<p class="hint">Last price increase</p>' +
+          "<p style=\"margin:0 0 14px;\">" + (lastIncrease
+            ? escapeHtml(lastIncrease.name) + " · " + pct(lastIncrease.percent) + " on " + escapeHtml((lastIncrease.date || "").slice(0, 10))
+            : "None yet") + "</p>" +
+          '<button class="primary small" data-action="open-increase">Apply increase</button>' +
+          "</section>" +
+      "</div>";
+  }
+
+  function partsView() {
+    var categories = Array.from(new Set(state.parts.map(function (p) { return p.category; }).filter(Boolean))).sort();
+    var rows = state.parts.map(function (p) {
+      return '<tr data-search-text="' + escapeHtml((p.name + " " + p.category + " " + p.supplier + " " + p.notes).toLowerCase()) + '">' +
+        "<td><strong>" + escapeHtml(p.name) + "</strong>" + (p.notes ? '<div class="muted">' + escapeHtml(p.notes) + "</div>" : "") + "</td>" +
+        "<td>" + escapeHtml(p.category || "—") + "</td>" +
+        "<td>" + escapeHtml(p.unit) + "</td>" +
+        '<td class="num">' + money(p.cost) + "</td>" +
+        "<td>" + escapeHtml(p.supplier || "—") + "</td>" +
+        '<td class="button-row"><button class="small" data-action="edit-part" data-id="' + p.id + '">Edit</button>' +
+        '<button class="small danger" data-action="delete-part" data-id="' + p.id + '">Delete</button></td>' +
+        "</tr>";
+    }).join("");
+
+    return '' +
+      '<div class="view-head">' +
+        "<div><h1>Parts &amp; costs</h1><p>Add every part you use. These costs are the base for estimates.</p></div>" +
+        '<div class="button-row"><button class="primary" data-action="add-part">Add part</button>' +
+        '<button data-action="open-increase">Apply price increase</button></div>' +
+      "</div>" +
+      (state.parts.length
+        ? '<div class="toolbar">' +
+            '<input id="partSearch" placeholder="Search parts...">' +
+            '<select id="categoryFilter"><option value="">All categories</option>' +
+            categories.map(function (c) { return '<option>' + escapeHtml(c) + "</option>"; }).join("") +
+            "</select>" +
+          "</div>" +
+          '<div class="card table-card"><div class="table-wrap"><table>' +
+            "<thead><tr><th>Part</th><th>Category</th><th>Unit</th><th class=\"num\">Cost</th><th>Supplier</th><th></th></tr></thead>" +
+            "<tbody id=\"partsBody\">" + rows + "</tbody>" +
+          "</table></div></div>"
+        : '<div class="card empty">No parts yet. Add your most-used parts and costs first; estimates are only as good as your cost base.</div>');
+  }
+
+  function attachPartFilters() {
+    var search = document.getElementById("partSearch");
+    var filter = document.getElementById("categoryFilter");
+    if (!search || !filter) return;
+    function apply() {
+      var q = search.value.trim().toLowerCase();
+      var cat = filter.value;
+      document.querySelectorAll("#partsBody tr").forEach(function (tr) {
+        var textOk = !q || (tr.dataset.searchText || "").indexOf(q) !== -1;
+        var catOk = !cat || tr.cells[1].textContent.trim() === cat;
+        tr.hidden = !(textOk && catOk);
+      });
+    }
+    search.addEventListener("input", apply);
+    filter.addEventListener("change", apply);
+  }
+
+  function openPartForm(id) {
+    var p = id ? state.parts.find(function (x) { return x.id === id; }) : null;
+    var data = p || { name: "", category: "", unit: "each", cost: "", supplier: "", notes: "" };
+    openModal(
+      "<h2>" + (p ? "Edit part" : "Add part") + "</h2>" +
+      '<form data-form="part" data-id="' + (p ? p.id : "") + '">' +
+        '<div class="grid">' +
+          '<label class="span-2">Part name <input name="name" required value="' + escapeHtml(data.name) + '"></label>' +
+          "<label>Category <input name=\"category\" value=\"" + escapeHtml(data.category) + "\" placeholder=\"Water heater, fixtures, pipe...\"></label>" +
+          "<label>Unit <select name=\"unit\">" + unitOptions(data.unit) + "</select></label>" +
+          "<label>Cost <input name=\"cost\" type=\"number\" min=\"0\" step=\"0.01\" required value=\"" + escapeHtml(data.cost) + "\"></label>" +
+          "<label>Supplier <input name=\"supplier\" value=\"" + escapeHtml(data.supplier) + "\"></label>" +
+          '<label class="span-2">Notes <input name="notes" value="' + escapeHtml(data.notes) + '"></label>' +
+        "</div>" +
+        '<div class="modal-actions"><button type="button" data-action="close-modal">Cancel</button>' +
+        '<button class="primary" type="submit">Save part</button></div>' +
+      "</form>"
+    );
+  }
+
+  function savePartFromForm(event) {
+    event.preventDefault();
+    var form = event.target;
+    var id = form.dataset.id;
+    var data = {
+      name: form.elements.name.value.trim(),
+      category: form.elements.category.value.trim(),
+      unit: form.elements.unit.value,
+      cost: round2(num(form.elements.cost.value)),
+      supplier: form.elements.supplier.value.trim(),
+      notes: form.elements.notes.value.trim(),
+      updated: today()
+    };
+    if (!data.name) { alert("Part name is required."); return; }
+    if (num(form.elements.cost.value) < 0) { alert("Cost cannot be negative."); return; }
+    if (id) {
+      var idx = state.parts.findIndex(function (p) { return p.id === id; });
+      if (idx >= 0) state.parts[idx] = Object.assign({}, state.parts[idx], data);
+    } else {
+      state.parts.push(Object.assign({ id: uid() }, data));
+    }
+    saveState();
+    closeModal();
+    render();
+  }
+
+  function deletePart(id) {
+    var p = state.parts.find(function (x) { return x.id === id; });
+    if (!p) return;
+    if (!confirm("Delete part \"" + p.name + "\"? Saved estimates keep their own copied costs.")) return;
+    state.parts = state.parts.filter(function (x) { return x.id !== id; });
+    saveState();
+    render();
+  }
+
+  function openIncreaseModal() {
+    if (!state.parts.length) { alert("Add parts first."); return; }
+    openModal(
+      "<h2>Apply price increase</h2>" +
+      '<p class="hint">This changes current part costs. It does not change saved estimates; estimates copy the cost when the part is added.</p>' +
+      '<form data-form="increase">' +
+        '<div class="grid">' +
+          "<label>Increase percent <input name=\"percent\" type=\"number\" min=\"0\" step=\"0.01\" value=\"5\" required>%</label>" +
+        "</div>" +
+        '<label class="check-row" style="margin-top:12px;"><input type="checkbox" name="applyToAll" checked> Apply to all parts</label>' +
+        '<div id="increaseList" class="check-list">' +
+          state.parts.map(function (p) {
+            return '<label><input type="checkbox" name="partIds" value="' + p.id + '" checked> ' +
+              escapeHtml(p.name) + ' <span class="muted">— ' + money(p.cost) + "</span></label>";
+          }).join("") +
+        "</div>" +
+        '<div class="modal-actions"><button type="button" data-action="close-modal">Cancel</button>' +
+        '<button class="primary" type="submit">Apply increase</button></div>' +
+      "</form>"
+    );
+    toggleIncreaseList();
+  }
+
+  function toggleIncreaseList() {
+    var all = modalBody.querySelector('input[name="applyToAll"]');
+    var list = document.getElementById("increaseList");
+    if (!all || !list) return;
+    list.hidden = all.checked;
+    Array.prototype.forEach.call(list.querySelectorAll('input[name="partIds"]'), function (box) {
+      box.disabled = all.checked;
+    });
+  }
+
+  function applyIncrease(event) {
+    event.preventDefault();
+    var form = event.target;
+    var pctValue = num(form.elements.percent.value);
+    if (pctValue <= 0) { alert("Enter a percentage greater than zero."); return; }
+    var all = form.elements.applyToAll.checked;
+    var ids = all
+      ? state.parts.map(function (p) { return p.id; })
+      : Array.prototype.map.call(form.querySelectorAll('input[name="partIds"]:checked'), function (box) { return box.value; });
+    if (!ids.length) { alert("Select at least one part."); return; }
+
+    var log = [];
+    ids.forEach(function (id) {
+      var p = state.parts.find(function (x) { return x.id === id; });
+      if (!p) return;
+      var oldCost = round2(p.cost);
+      var newCost = round2(oldCost * (1 + pctValue / 100));
+      log.push({
+        id: uid(),
+        date: new Date().toISOString(),
+        partId: p.id,
+        name: p.name,
+        oldCost: oldCost,
+        newCost: newCost,
+        percent: pctValue
+      });
+      p.cost = newCost;
+      p.updated = today();
+    });
+
+    state.priceLog = log.concat(state.priceLog);
+    saveState();
+    closeModal();
+    render();
+  }
+
+  function increasesView() {
+    var rows = state.priceLog.slice(0, 300).map(function (e) {
+      return "<tr>" +
+        "<td>" + escapeHtml((e.date || "").slice(0, 10)) + "</td>" +
+        "<td>" + escapeHtml(e.name) + "</td>" +
+        '<td class="num">' + money(e.oldCost) + "</td>" +
+        '<td class="num">' + money(e.newCost) + "</td>" +
+        '<td class="num">' + pct(e.percent) + "</td>" +
+        "</tr>";
+    }).join("");
+
+    return '' +
+      '<div class="view-head">' +
+        "<div><h1>Price increases</h1><p>Apply a percentage increase to current costs and keep a log.</p></div>" +
+        '<div class="button-row"><button class="primary" data-action="open-increase">Apply increase</button></div>' +
+      "</div>" +
+      '<div class="card">' +
+        "<h2>Recent increases</h2>" +
+        (state.priceLog.length
+          ? '<div class="table-wrap"><table><thead><tr><th>Date</th><th>Part</th><th class="num">Old cost</th><th class="num">New cost</th><th class="num">Increase</th></tr></thead><tbody>' + rows + "</tbody></table></div>"
+          : '<div class="empty">No increases logged yet.</div>') +
+      "</div>";
+  }
+
+  function estimatesView() {
+    if (editingEstimateId && state.estimates.some(function (e) { return e.id === editingEstimateId; })) {
+      return estimateEditorView();
+    }
+    editingEstimateId = null;
+
+    var sorted = state.estimates.slice().sort(function (a, b) {
+      return String(b.date || "").localeCompare(String(a.date || ""));
+    });
+
+    var rows = sorted.map(function (e) {
+      var r = calcEstimate(e);
+      return "<tr>" +
+        "<td><strong>" + escapeHtml(e.customer || "No customer") + "</strong>" +
+        (e.job ? "<div>" + escapeHtml(e.job) + "</div>" : "") +
+        '<div class="muted"><span class="badge' + (e.status ? " status-" + escapeHtml(e.status) : "") + '">' + escapeHtml(e.status || "draft") + "</span></div>" +
+        "<td>" + escapeHtml(e.date || "") + "</td>" +
+        '<td class="num">' + money(r.total) + "</td>" +
+        '<td class="num">' + pct(r.margin * 100) + "</td>" +
+        '<td class="button-row"><button class="small" data-action="open-estimate" data-id="' + e.id + '">Open</button>' +
+        '<button class="small" data-action="duplicate-estimate" data-id="' + e.id + '">Duplicate</button>' +
+        '<button class="small danger" data-action="delete-estimate" data-id="' + e.id + '">Delete</button></td>' +
+        "</tr>";
+    }).join("");
+
+    return '' +
+      '<div class="view-head">' +
+        "<div><h1>Estimates</h1><p>Estimates snapshot the part costs when you add them. Later price increases won't change saved estimates.</p></div>" +
+        '<div class="button-row"><button class="primary" data-action="new-estimate">New estimate</button></div>' +
+      "</div>" +
+      (state.estimates.length
+        ? '<div class="card table-card"><div class="table-wrap"><table>' +
+            "<thead><tr><th>Customer / job</th><th>Date</th><th class=\"num\">Total</th><th class=\"num\">Margin</th><th></th></tr></thead>" +
+            "<tbody>" + rows + "</tbody></table></div></div>"
+        : '<div class="card empty">No estimates yet. Create one and add parts from your cost list.</div>');
+  }
+
+  function lineRow(line) {
+    line = line || {};
+    var markup = line.markup === "" || line.markup === null || line.markup === undefined
+      ? state.settings.defaultMarkup
+      : line.markup;
+    return '<div class="line-row" data-line-id="' + (line.id || uid()) + '">' +
+      '<input type="hidden" data-field="lineId" value="' + (line.id || "") + '">' +
+      "<label>Part / description <input data-field=\"lineName\" value=\"" + escapeHtml(line.name || "") + "\" placeholder=\"Part or description\"></label>" +
+      "<label>Qty <input data-field=\"qty\" type=\"number\" min=\"0\" step=\"any\" value=\"" + escapeHtml(line.qty === undefined ? 1 : line.qty) + "\"></label>" +
+      "<label>Unit <select data-field=\"unit\">" + unitOptions(line.unit || "each") + "</select></label>" +
+      "<label>Cost <input data-field=\"cost\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(line.cost === undefined ? "" : line.cost) + "\"></label>" +
+      "<label>Markup % <input data-field=\"markup\" type=\"number\" min=\"0\" step=\"0.1\" value=\"" + escapeHtml(markup) + "\"></label>" +
+      '<button type="button" class="small danger" data-action="remove-line">Remove</button>' +
+      "</div>";
+  }
+
+  function otherRow(other) {
+    other = other || {};
+    return '<div class="other-row">' +
+      "<label>Description <input data-field=\"otherDescription\" value=\"" + escapeHtml(other.description || "") + "\" placeholder=\"Example: disposal, trip, extra fittings\"></label>" +
+      "<label>Amount <input data-field=\"otherAmount\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(other.amount === undefined ? "" : other.amount) + "\"></label>" +
+      "<label>Markup % <input data-field=\"otherMarkup\" type=\"number\" min=\"0\" step=\"0.1\" value=\"" + escapeHtml(other.markup === undefined ? 0 : other.markup) + "\"></label>" +
+      '<button type="button" class="small danger" data-action="remove-other">Remove</button>' +
+      "</div>";
+  }
+
+  function estimateEditorView() {
+    var est = null;
+    if (editingEstimateId) est = state.estimates.find(function (e) { return e.id === editingEstimateId; });
+    if (editingEstimateId && !est) {
+      currentView = "estimates";
+      editingEstimateId = null;
+      return estimatesView();
+    }
+    if (!est) {
+      est = {
+        id: "",
+        customer: "",
+        job: "",
+        date: today(),
+        status: "draft",
+        notes: "",
+        lines: [],
+        laborHours: 0,
+        laborBillRate: state.settings.laborBillRate,
+        laborCostRate: state.settings.laborCostRate,
+        otherCosts: [],
+        discount: 0,
+        tax: null,
+        createdAt: new Date().toISOString(),
+        updated: new Date().toISOString()
+      };
+    }
+
+    var lines = (est.lines || []).map(function (l) { return lineRow(l); }).join("");
+    var others = (est.otherCosts || []).map(function (o) { return otherRow(o); }).join("");
+
+    return '' +
+      '<form id="estimateForm" data-form="estimate" data-id="' + est.id + '">' +
+        '<div class="view-head">' +
+          "<div><p class=\"eyebrow\">Estimate</p><h1>" + (est.id ? "Estimate" : "New estimate") + "</h1><p>Build it in four steps. Totals update as you go.</p></div>" +
+          '<div class="button-row"><button type="button" data-action="cancel-estimate">Back to estimates</button>' +
+          '<button type="button" data-action="print-estimate">Print / PDF</button>' +
+          '<button class="primary" type="submit">Save estimate</button></div>' +
+        "</div>" +
+
+        '<ol class="stepper">' +
+          '<li class="' + (estimateStep === 1 ? "active" : "") + '" data-step-link="1"><button type="button" data-action="go-step" data-step="1"><span class="step-num">1</span><span>Job</span></button></li>' +
+          '<li class="' + (estimateStep > 2 ? "done" : "") + (estimateStep === 2 ? " active" : "") + '" data-step-link="2"><button type="button" data-action="go-step" data-step="2"><span class="step-num">2</span><span>Parts</span></button></li>' +
+          '<li class="' + (estimateStep > 3 ? "done" : "") + (estimateStep === 3 ? " active" : "") + '" data-step-link="3"><button type="button" data-action="go-step" data-step="3"><span class="step-num">3</span><span>Labor &amp; costs</span></button></li>' +
+          '<li class="' + (estimateStep === 4 ? "active" : "") + '" data-step-link="4"><button type="button" data-action="go-step" data-step="4"><span class="step-num">4</span><span>Review</span></button></li>' +
+        "</ol>" +
+
+        '<section class="card step-panel" data-step-panel="1"' + (estimateStep === 1 ? "" : " hidden") + ">" +
+          "<h2>Job details</h2>" +
+          '<div class="grid">' +
+            "<label>Customer <input name=\"customer\" value=\"" + escapeHtml(est.customer || "") + "\" placeholder=\"Customer name\"></label>" +
+            "<label>Job / address <input name=\"job\" value=\"" + escapeHtml(est.job || "") + "\" placeholder=\"Job or address\"></label>" +
+            "<label>Date <input name=\"date\" type=\"date\" value=\"" + escapeHtml(est.date || today()) + "\"></label>" +
+            "<label>Status <select name=\"status\">" +
+              ["draft", "sent", "accepted", "rejected"].map(function (s) {
+                return '<option value="' + s + '"' + ((est.status || "draft") === s ? " selected" : "") + ">" + s + "</option>";
+              }).join("") +
+            "</select></label>" +
+          "</div>" +
+          '<label class="span-2" style="margin-top:12px;">Notes <textarea name="notes" placeholder="Scope, access, included/excluded items...">' + escapeHtml(est.notes || "") + "</textarea></label>" +
+          '<div class="step-actions"><span class="spacer"></span><button type="button" class="primary" data-action="go-step" data-step="2">Continue to parts</button></div>' +
+        "</section>" +
+
+        '<section class="card step-panel" data-step-panel="2"' + (estimateStep === 2 ? "" : " hidden") + ">" +
+          '<div class="card-head"><h2>Line items</h2><button type="button" class="primary" data-action="open-part-picker">Add part from cost list</button></div>' +
+          '<div class="line-head"><span>Part / description</span><span>Qty</span><span>Unit</span><span>Cost</span><span>Markup</span><span></span></div>' +
+          '<div id="lineItems">' + (lines || '<div class="empty">No lines yet. Add a part from your cost list or a custom line.</div>') + "</div>" +
+          '<div class="button-row" style="margin-top:12px;"><button type="button" data-action="add-custom-line">Add custom line</button></div>' +
+          '<div class="step-actions"><button type="button" data-action="go-step" data-step="1">Back</button><span class="spacer"></span><button type="button" class="primary" data-action="go-step" data-step="3">Continue to labor</button></div>' +
+        "</section>" +
+
+        '<section class="card step-panel" data-step-panel="3"' + (estimateStep === 3 ? "" : " hidden") + ">" +
+          "<h2>Labor and other costs</h2>" +
+          '<div class="two-col">' +
+            '<div class="card" style="margin:0;">' +
+              "<h2>Labor</h2>" +
+              '<div class="grid">' +
+                "<label>Hours <input name=\"laborHours\" type=\"number\" min=\"0\" step=\"any\" value=\"" + escapeHtml(est.laborHours || 0) + "\"></label>" +
+                "<label>Bill rate $/hr <input name=\"laborBillRate\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(est.laborBillRate !== undefined ? est.laborBillRate : state.settings.laborBillRate) + "\"></label>" +
+                "<label>Cost rate $/hr <input name=\"laborCostRate\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(est.laborCostRate !== undefined ? est.laborCostRate : state.settings.laborCostRate) + "\"></label>" +
+              "</div>" +
+              '<p class="hint" style="margin-top:10px;">Bill rate is what you charge. Cost rate is what your time or a helper costs (owner wage, burden, etc.). Set cost rate to see true margin.</p>' +
+            "</div>" +
+            '<div class="card" style="margin:0;">' +
+              "<h2>Other costs</h2>" +
+              '<div id="otherCosts">' + (others || '<div class="empty">No other costs.</div>') + "</div>" +
+              '<div class="button-row" style="margin-top:10px;"><button type="button" data-action="add-other">Add other cost</button></div>' +
+            "</div>" +
+          "</div>" +
+          '<div class="card" style="margin-top:16px;">' +
+            '<div class="grid">' +
+              "<label>Discount % <input name=\"discount\" type=\"number\" min=\"0\" step=\"0.1\" value=\"" + escapeHtml(est.discount || 0) + "\"></label>" +
+              "<label>Tax % (blank = default) <input name=\"tax\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(est.tax === undefined || est.tax === null ? "" : est.tax) + "\"></label>" +
+            "</div>" +
+            '<div id="estimateTotals" class="totals" style="margin-top:12px;"></div>' +
+          "</div>" +
+          '<div class="step-actions"><button type="button" data-action="go-step" data-step="2">Back</button><span class="spacer"></span><button type="button" class="primary" data-action="go-step" data-step="4">Review estimate</button></div>' +
+        "</section>" +
+
+        '<section class="card step-panel" data-step-panel="4"' + (estimateStep === 4 ? "" : " hidden") + ">" +
+          "<h2>Review</h2><p>Check the numbers before saving.</p>" +
+          '<div id="reviewSummary"></div>' +
+          '<div class="step-actions"><button type="button" data-action="go-step" data-step="3">Back</button><span class="spacer"></span><button class="primary" type="submit">Save estimate</button></div>' +
+        "</section>" +
+
+        '<div class="sticky-actions">' +
+          '<button type="button" data-action="cancel-estimate">Cancel</button>' +
+          '<span class="spacer"></span>' +
+          '<button type="button" id="prevStepButton" data-action="estimate-prev"' + (estimateStep === 1 ? " hidden" : "") + '>Back</button>' +
+          '<button type="button" id="nextStepButton" class="primary" data-action="estimate-next"' + (estimateStep === 4 ? " hidden" : "") + '>' + (estimateStep === 3 ? "Review estimate" : "Continue") + "</button>" +
+        "</div>" +
+        "</form>";
+  }
+
+  function collectEstimateForm() {
+    var form = document.getElementById("estimateForm");
+    if (!form) return null;
+    var id = form.dataset.id;
+    var existing = id ? state.estimates.find(function (e) { return e.id === id; }) : null;
+
+    var lines = Array.prototype.map.call(form.querySelectorAll(".line-row"), function (row) {
+      var lineId = row.dataset.lineId || row.querySelector('[data-field="lineId"]').value;
+      return {
+        id: lineId || uid(),
+        name: row.querySelector('[data-field="lineName"]').value.trim(),
+        unit: row.querySelector('[data-field="unit"]').value,
+        qty: num(row.querySelector('[data-field="qty"]').value, 1),
+        cost: round2(num(row.querySelector('[data-field="cost"]').value)),
+        markup: row.querySelector('[data-field="markup"]').value === "" ? null : num(row.querySelector('[data-field="markup"]').value)
+      };
+    }).filter(function (l) { return l.name !== "" || l.cost !== 0; });
+
+    var otherCosts = Array.prototype.map.call(form.querySelectorAll(".other-row"), function (row) {
+      return {
+        id: row.dataset.otherId || uid(),
+        description: row.querySelector('[data-field="otherDescription"]').value.trim(),
+        amount: num(row.querySelector('[data-field="otherAmount"]').value),
+        markup: row.querySelector('[data-field="otherMarkup"]').value === "" ? 0 : num(row.querySelector('[data-field="otherMarkup"]').value)
+      };
+    }).filter(function (o) { return o.description !== "" || o.amount !== 0; });
+
+    var taxRaw = form.elements.tax.value;
+    return {
+      id: id || uid(),
+      customer: form.elements.customer.value.trim(),
+      job: form.elements.job.value.trim(),
+      date: form.elements.date.value || today(),
+      status: form.elements.status.value,
+      notes: form.elements.notes.value.trim(),
+      lines: lines,
+      laborHours: num(form.elements.laborHours.value),
+      laborBillRate: num(form.elements.laborBillRate.value),
+      laborCostRate: num(form.elements.laborCostRate.value),
+      otherCosts: otherCosts,
+      discount: num(form.elements.discount.value),
+      tax: taxRaw === "" ? null : num(taxRaw),
+      createdAt: existing && existing.createdAt ? existing.createdAt : new Date().toISOString(),
+      updated: new Date().toISOString()
+    };
+  }
+
+  function totalsHTML(r) {
+    return '' +
+      '<div class="total-row"><span>Parts cost</span><span>' + money(r.partsCost) + "</span></div>" +
+      '<div class="total-row"><span>Parts markup</span><span>' + money(r.partsMarkup) + "</span></div>" +
+      '<div class="total-row strong"><span>Parts price</span><span>' + money(r.partsPrice) + "</span></div>" +
+      '<div class="total-row"><span>Labor (' + r.hours + " hr @ " + money(r.laborBillRate) + "/hr)</span><span>" + money(r.laborPrice) + "</span></div>" +
+      '<div class="total-row"><span>Other costs</span><span>' + money(r.otherPrice) + "</span></div>" +
+      '<div class="total-row"><span>Discount</span><span>-' + money(r.discount) + "</span></div>" +
+      '<div class="total-row"><span>Tax (' + pct(r.taxRate) + ")</span><span>" + money(r.tax) + "</span></div>" +
+      '<div class="total-row big"><span>Total price</span><span>' + money(r.total) + "</span></div>" +
+      '<div class="total-row"><span>Labor cost</span><span>' + money(r.laborCost) + "</span></div>" +
+      '<div class="total-row"><span>Other cost</span><span>' + money(r.otherCost) + "</span></div>" +
+      '<div class="total-row"><span>Direct cost</span><span>' + money(r.directCost) + "</span></div>" +
+      '<div class="total-row profit"><span>Gross profit</span><span>' + money(r.grossProfit) + "</span></div>" +
+      '<div class="total-row profit"><span>Margin</span><span>' + pct(r.margin * 100) + "</span></div>";
+  }
+
+  function refreshEstimateTotals() {
+    var totals = document.getElementById("estimateTotals");
+    if (totals) {
+      var est = collectEstimateForm();
+      if (est) totals.innerHTML = totalsHTML(calcEstimate(est));
+    }
+    if (estimateStep === 4) renderReviewSummary();
+  }
+
+  function goStep(n) {
+    estimateStep = Math.max(1, Math.min(4, n));
+    document.querySelectorAll("[data-step-panel]").forEach(function (panel) {
+      panel.hidden = Number(panel.getAttribute("data-step-panel")) !== estimateStep;
+    });
+    document.querySelectorAll(".stepper li").forEach(function (item) {
+      var step = Number(item.getAttribute("data-step-link"));
+      item.classList.toggle("active", step === estimateStep);
+      item.classList.toggle("done", step < estimateStep);
+    });
+    var next = document.getElementById("nextStepButton");
+    if (next) {
+      next.hidden = estimateStep === 4;
+      next.textContent = estimateStep === 3 ? "Review estimate" : "Continue";
+    }
+    var prev = document.getElementById("prevStepButton");
+    if (prev) prev.hidden = estimateStep === 1;
+    if (estimateStep === 4) renderReviewSummary();
+    refreshEstimateTotals();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderReviewSummary() {
+    var wrap = document.getElementById("reviewSummary");
+    if (!wrap) return;
+    var est = collectEstimateForm();
+    if (!est) return;
+    var r = calcEstimate(est);
+    var lineRows = r.lines.map(function (l) {
+      return "<tr><td>" + escapeHtml(l.name) + "</td><td class=\"num\">" + l.qty + "</td>" +
+        "<td class=\"num\">" + money(l.lineCost) + "</td><td class=\"num\">" + pct(l.markup) + "</td>" +
+        "<td class=\"num\">" + money(l.linePrice) + "</td></tr>";
+    }).join("");
+    var otherRows = r.otherCosts.map(function (o) {
+      return "<tr><td>Other: " + escapeHtml(o.description) + "</td><td class=\"num\">1</td>" +
+        "<td class=\"num\">" + money(o.cost) + "</td><td class=\"num\">" + pct(o.markup) + "</td>" +
+        "<td class=\"num\">" + money(o.price) + "</td></tr>";
+    }).join("");
+    var warning = (!r.lines.length && !r.otherCosts.length)
+      ? '<div class="warning">Add at least one line item or other cost before saving.</div>'
+      : "";
+    wrap.innerHTML = warning +
+      '<div class="review-grid">' +
+        '<div class="card" style="margin:0;">' +
+          "<h3>Line items</h3>" +
+          ((r.lines.length || r.otherCosts.length)
+            ? '<div class="table-wrap"><table class="review-table"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Cost</th><th class="num">Markup</th><th class="num">Price</th></tr></thead><tbody>' + lineRows + otherRows + "</tbody></table></div>"
+            : '<div class="empty">No line items or other costs yet.</div>') +
+        "</div>" +
+        '<div class="card" style="margin:0;">' +
+          "<h3>Totals</h3>" + totalsHTML(r) +
+        "</div>" +
+      "</div>" +
+      '<div class="card" style="margin-top:16px;">' +
+        "<h3>Job summary</h3>" +
+        "<p><strong>Customer:</strong> " + escapeHtml(est.customer || "—") + "<br>" +
+        "<strong>Job:</strong> " + escapeHtml(est.job || "—") + "<br>" +
+        "<strong>Date:</strong> " + escapeHtml(est.date || "") + "<br>" +
+        "<strong>Status:</strong> " + escapeHtml(est.status || "draft") + "</p>" +
+        "<p><strong>Labor:</strong> " + r.hours + " hr @ " + money(r.laborBillRate) + "/hr = " + money(r.laborPrice) + "</p>" +
+        "<p><strong>Other costs:</strong> " + (r.otherCosts.length
+          ? r.otherCosts.map(function (o) { return escapeHtml(o.description) + " (" + money(o.price) + ")"; }).join("<br>")
+          : "None") + "</p>" +
+        "<p><strong>Notes:</strong><br>" + escapeHtml(est.notes || "—").replace(/\n/g, "<br>") + "</p>" +
+      "</div>";
+  }
+
+  function saveEstimate(event) {
+    event.preventDefault();
+    var est = collectEstimateForm();
+    if (!est) return;
+    if (!est.lines.length && !est.otherCosts.length) {
+      alert("Add at least one line item or other cost.");
+      return;
+    }
+    var idx = state.estimates.findIndex(function (e) { return e.id === est.id; });
+    if (idx >= 0) state.estimates[idx] = est;
+    else state.estimates.push(est);
+    saveState();
+    currentView = "estimates";
+    editingEstimateId = null;
+    render();
+  }
+
+  function openEstimate(id) {
+    currentView = "estimate-editor";
+    editingEstimateId = id;
+    estimateStep = 1;
+    render();
+    setTimeout(refreshEstimateTotals, 0);
+  }
+
+  function newEstimate() {
+    currentView = "estimate-editor";
+    editingEstimateId = null;
+    estimateStep = 1;
+    render();
+    setTimeout(refreshEstimateTotals, 0);
+  }
+
+  function cancelEstimate() {
+    currentView = "estimates";
+    editingEstimateId = null;
+    render();
+  }
+
+  function duplicateEstimate(id) {
+    var source = state.estimates.find(function (e) { return e.id === id; });
+    if (!source) return;
+    var copy = JSON.parse(JSON.stringify(source));
+    copy.id = uid();
+    copy.customer = source.customer ? source.customer + " (copy)" : "No customer";
+    copy.createdAt = new Date().toISOString();
+    copy.updated = new Date().toISOString();
+    copy.lines = (source.lines || []).map(function (l) { return Object.assign({}, l, { id: uid() }); });
+    copy.otherCosts = (source.otherCosts || []).map(function (o) { return Object.assign({}, o, { id: uid() }); });
+    state.estimates.push(copy);
+    saveState();
+    render();
+  }
+
+  function deleteEstimate(id) {
+    var e = state.estimates.find(function (x) { return x.id === id; });
+    if (!e) return;
+    if (!confirm("Delete this estimate?")) return;
+    state.estimates = state.estimates.filter(function (x) { return x.id !== id; });
+    saveState();
+    render();
+  }
+
+  function addLineToEstimate(line) {
+    var items = document.getElementById("lineItems");
+    if (!items) return;
+    items.insertAdjacentHTML("beforeend", lineRow(line));
+    var empty = items.querySelector(".empty");
+    if (empty) empty.remove();
+    refreshEstimateTotals();
+  }
+
+  function openPartPicker() {
+    if (!state.parts.length) {
+      alert("No parts yet. Add a part in the Parts tab first.");
+      return;
+    }
+    openModal(
+      "<h2>Add part to estimate</h2>" +
+      '<input id="pickerSearch" placeholder="Search parts..." style="margin-bottom:10px;">' +
+      '<div id="pickerList" class="pick-list">' +
+        state.parts.map(function (p) {
+          return '<div class="pick-item"><div><strong>' + escapeHtml(p.name) + "</strong>" +
+            '<div class="muted">' + escapeHtml(p.category || "No category") + " · " + money(p.cost) + "</div></div>" +
+            '<button type="button" data-pick-id="' + p.id + '">Add</button></div>';
+        }).join("") +
+      "</div>"
+    );
+
+    var search = document.getElementById("pickerSearch");
+    if (search) {
+      search.addEventListener("input", function () {
+        var q = search.value.trim().toLowerCase();
+        document.querySelectorAll("#pickerList .pick-item").forEach(function (item) {
+          item.hidden = item.textContent.toLowerCase().indexOf(q) === -1;
+        });
+      });
+    }
+  }
+
+  function addPartToEstimate(partId) {
+    var p = state.parts.find(function (x) { return x.id === partId; });
+    if (!p) return;
+    addLineToEstimate({
+      id: uid(),
+      name: p.name,
+      unit: p.unit,
+      qty: 1,
+      cost: p.cost,
+      markup: state.settings.defaultMarkup
+    });
+    closeModal();
+  }
+
+  function printEstimate() {
+    var form = document.getElementById("estimateForm");
+    if (form) {
+      var est = collectEstimateForm();
+      if (est) {
+        printArea.innerHTML = printHTML(est);
+        window.print();
+        return;
+      }
+    }
+    var e = state.estimates.find(function (x) { return x.id === editingEstimateId; });
+    if (e) {
+      printArea.innerHTML = printHTML(e);
+      window.print();
+    }
+  }
+
+  function printHTML(e) {
+    var r = calcEstimate(e);
+    return '<div class="print-page">' +
+      "<h1>" + escapeHtml(state.settings.company || "Estimate") + "</h1>" +
+      '<p class="muted">' + escapeHtml(state.settings.phone || "") + " · " + escapeHtml(state.settings.email || "") + "</p>" +
+      '<p class="muted">' + escapeHtml(state.settings.address || "") + "</p>" +
+      "<hr>" +
+      "<p><strong>Customer:</strong> " + escapeHtml(e.customer || "—") + "<br>" +
+      "<strong>Job:</strong> " + escapeHtml(e.job || "—") + "<br>" +
+      "<strong>Date:</strong> " + escapeHtml(e.date || "") + "<br>" +
+      "<strong>Status:</strong> " + escapeHtml(e.status || "draft") + "</p>" +
+      "<table><thead><tr><th>Item</th><th class=\"num\">Qty</th><th class=\"num\">Cost</th><th class=\"num\">Markup</th><th class=\"num\">Price</th></tr></thead><tbody>" +
+      r.lines.map(function (l) {
+        return "<tr><td>" + escapeHtml(l.name) + "</td><td class=\"num\">" + l.qty + "</td>" +
+          "<td class=\"num\">" + money(l.lineCost) + "</td><td class=\"num\">" + pct(l.markup) + "</td>" +
+          "<td class=\"num\">" + money(l.linePrice) + "</td></tr>";
+      }).join("") +
+      (r.otherCosts.length ? r.otherCosts.map(function (o) {
+        return "<tr><td>Other: " + escapeHtml(o.description) + "</td><td class=\"num\">1</td>" +
+          "<td class=\"num\">" + money(o.cost) + "</td><td class=\"num\">" + pct(o.markup) + "</td>" +
+          "<td class=\"num\">" + money(o.price) + "</td></tr>";
+      }).join("") : "") +
+      "</tbody></table>" +
+      "<p><strong>Labor:</strong> " + r.hours + " hr @ " + money(r.laborBillRate) + "/hr = " + money(r.laborPrice) + "</p>" +
+      "<table><tbody>" +
+      "<tr><td>Parts cost</td><td class=\"num\">" + money(r.partsCost) + "</td></tr>" +
+      "<tr><td>Parts markup</td><td class=\"num\">" + money(r.partsMarkup) + "</td></tr>" +
+      "<tr><td>Parts price</td><td class=\"num\">" + money(r.partsPrice) + "</td></tr>" +
+      "<tr><td>Labor</td><td class=\"num\">" + money(r.laborPrice) + "</td></tr>" +
+      "<tr><td>Other costs</td><td class=\"num\">" + money(r.otherPrice) + "</td></tr>" +
+      "<tr><td>Discount</td><td class=\"num\">-" + money(r.discount) + "</td></tr>" +
+      "<tr><td>Tax</td><td class=\"num\">" + money(r.tax) + "</td></tr>" +
+      "<tr><td><strong>Total</strong></td><td class=\"num\"><strong>" + money(r.total) + "</strong></td></tr>" +
+      "<tr><td>Direct cost</td><td class=\"num\">" + money(r.directCost) + "</td></tr>" +
+      "<tr><td>Gross profit</td><td class=\"num\">" + money(r.grossProfit) + "</td></tr>" +
+      "<tr><td>Margin</td><td class=\"num\">" + pct(r.margin * 100) + "</td></tr>" +
+      "</tbody></table>" +
+      (e.notes ? "<p><strong>Notes:</strong><br>" + escapeHtml(e.notes).replace(/\n/g, "<br>") + "</p>" : "") +
+      "</div>";
+  }
+
+  function settingsView() {
+    var s = state.settings;
+    return '' +
+      '<div class="view-head"><div><h1>Settings</h1><p>Company details, default pricing, and data backup.</p></div></div>' +
+      '<form data-form="settings">' +
+        '<div class="card">' +
+          "<h2>Business</h2>" +
+          '<div class="grid">' +
+            "<label>Company name <input name=\"company\" value=\"" + escapeHtml(s.company) + "\"></label>" +
+            "<label>Phone <input name=\"phone\" value=\"" + escapeHtml(s.phone) + "\"></label>" +
+            "<label>Email <input name=\"email\" value=\"" + escapeHtml(s.email) + "\"></label>" +
+            '<label class="span-2">Address <input name="address" value="' + escapeHtml(s.address) + '"></label>' +
+          "</div>" +
+        "</div>" +
+        '<div class="card">' +
+          "<h2>Default pricing</h2>" +
+          '<div class="grid">' +
+            "<label>Default parts markup % <input name=\"defaultMarkup\" type=\"number\" min=\"0\" step=\"0.1\" value=\"" + escapeHtml(s.defaultMarkup) + "\"></label>" +
+            "<label>Default labor bill rate $/hr <input name=\"laborBillRate\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(s.laborBillRate) + "\"></label>" +
+            "<label>Default labor cost rate $/hr <input name=\"laborCostRate\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(s.laborCostRate) + "\"></label>" +
+            "<label>Default tax % <input name=\"defaultTax\" type=\"number\" min=\"0\" step=\"0.01\" value=\"" + escapeHtml(s.defaultTax) + "\"></label>" +
+          "</div>" +
+          '<p class="hint" style="margin-top:10px;">Tax is applied to parts + other costs after discount, not labor. Set to 0 if you do not collect tax on these jobs.</p>' +
+        "</div>" +
+        '<div class="sticky-actions"><button class="primary" type="submit">Save settings</button></div>' +
+      "</form>" +
+      '<div class="card">' +
+        "<h2>Data</h2>" +
+        '<p class="hint">Your data saves in this browser on this device. Use export/import for backups or to move to another computer.</p>' +
+        '<div class="button-row">' +
+          '<button data-action="export-data">Export backup (JSON)</button>' +
+          '<button data-action="import-data">Import backup</button>' +
+          '<input type="file" id="importFile" accept="application/json,.json" hidden>' +
+          '<button class="danger" data-action="reset-data">Reset all data</button>' +
+        "</div>" +
+      "</div>" +
+      '<div class="card">' +
+        "<h2>How to use this</h2>" +
+        "<ol>" +
+          "<li>Add your parts and actual costs in Parts.</li>" +
+          "<li>Use Price Increases when supplier costs change. It logs every change and does not rewrite saved estimates.</li>" +
+          "<li>Create an estimate, add parts from your cost list, set hours and other costs.</li>" +
+          "<li>Check the totals panel for price, direct cost, gross profit, and margin. Save it.</li>" +
+          "<li>Print/PDF a clean estimate for the customer.</li>" +
+        "</ol>" +
+      "</div>";
+  }
+
+  function saveSettings(event) {
+    event.preventDefault();
+    var form = event.target;
+    state.settings = {
+      company: form.elements.company.value.trim(),
+      phone: form.elements.phone.value.trim(),
+      email: form.elements.email.value.trim(),
+      address: form.elements.address.value.trim(),
+      defaultMarkup: num(form.elements.defaultMarkup.value),
+      laborBillRate: num(form.elements.laborBillRate.value),
+      laborCostRate: num(form.elements.laborCostRate.value),
+      defaultTax: num(form.elements.defaultTax.value)
+    };
+    saveState();
+    render();
+  }
+
+  function exportData() {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "plumbing-backup-" + today() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        var base = defaultData();
+        state = {
+          settings: Object.assign({}, base.settings, data.settings || {}),
+          parts: Array.isArray(data.parts) ? data.parts : [],
+          estimates: Array.isArray(data.estimates) ? data.estimates : [],
+          priceLog: Array.isArray(data.priceLog) ? data.priceLog : []
+        };
+        saveState();
+        currentView = "parts";
+        editingEstimateId = null;
+        render();
+        alert("Backup imported.");
+      } catch (err) {
+        alert("Could not import that file. Is it a JSON backup from this app?");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetData() {
+    if (!confirm("Reset all parts, estimates, and settings? This cannot be undone.")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultData();
+    currentView = "parts";
+    editingEstimateId = null;
+    render();
+  }
+
+  document.addEventListener("click", function (event) {
+    var nav = event.target.closest("[data-nav]");
+    if (nav) {
+      currentView = nav.dataset.nav;
+      editingEstimateId = null;
+      render();
+      return;
+    }
+
+    if (event.target.id === "modalBackdrop") {
+      closeModal();
+      return;
+    }
+
+    var pick = event.target.closest("[data-pick-id]");
+    if (pick) {
+      addPartToEstimate(pick.dataset.pickId);
+      return;
+    }
+
+    var btn = event.target.closest("[data-action]");
+    if (!btn) return;
+    var action = btn.dataset.action;
+    var id = btn.dataset.id;
+
+    if (action === "close-modal") { closeModal(); return; }
+    if (action === "add-part") { openPartForm(); return; }
+    if (action === "edit-part") { openPartForm(id); return; }
+    if (action === "delete-part") { deletePart(id); return; }
+    if (action === "open-increase") { openIncreaseModal(); return; }
+    if (action === "new-estimate") { newEstimate(); return; }
+    if (action === "open-estimate") { openEstimate(id); return; }
+    if (action === "cancel-estimate") { cancelEstimate(); return; }
+    if (action === "duplicate-estimate") { duplicateEstimate(id); return; }
+    if (action === "delete-estimate") { deleteEstimate(id); return; }
+    if (action === "add-custom-line") {
+      addLineToEstimate({ id: uid(), qty: 1, cost: 0, markup: state.settings.defaultMarkup });
+      return;
+    }
+    if (action === "remove-line") {
+      var row = btn.closest(".line-row");
+      if (row) {
+        row.remove();
+        var items = document.getElementById("lineItems");
+        if (items && !items.querySelector(".line-row")) {
+          items.insertAdjacentHTML("beforeend", '<div class="empty">No lines yet. Add a part from your cost list or a custom line.</div>');
+        }
+        refreshEstimateTotals();
+      }
+      return;
+    }
+    if (action === "add-other") {
+      var container = document.getElementById("otherCosts");
+      if (container) {
+        container.insertAdjacentHTML("beforeend", otherRow({ id: uid(), markup: 0 }));
+        var emptyOther = container.querySelector(".empty");
+        if (emptyOther) emptyOther.remove();
+      }
+      refreshEstimateTotals();
+      return;
+    }
+    if (action === "remove-other") {
+      var oRow = btn.closest(".other-row");
+      if (oRow) oRow.remove();
+      refreshEstimateTotals();
+      return;
+    }
+    if (action === "open-part-picker") { openPartPicker(); return; }
+    if (action === "go-step") { goStep(Number(btn.dataset.step)); return; }
+    if (action === "estimate-next") { goStep(estimateStep + 1); return; }
+    if (action === "estimate-prev") { goStep(estimateStep - 1); return; }
+    if (action === "print-estimate") { printEstimate(); return; }
+    if (action === "export-data") { exportData(); return; }
+    if (action === "import-data") { document.getElementById("importFile").click(); return; }
+    if (action === "reset-data") { resetData(); return; }
+  });
+
+  document.addEventListener("submit", function (event) {
+    if (event.target.matches('[data-form="part"]')) { savePartFromForm(event); return; }
+    if (event.target.matches('[data-form="increase"]')) { applyIncrease(event); return; }
+    if (event.target.matches('[data-form="estimate"]')) { saveEstimate(event); return; }
+    if (event.target.matches('[data-form="settings"]')) { saveSettings(event); return; }
+  });
+
+  document.addEventListener("change", function (event) {
+    if (event.target.name === "applyToAll") toggleIncreaseList();
+  });
+
+  document.addEventListener("change", function (event) {
+    if (event.target.id === "importFile") {
+      if (event.target.files && event.target.files[0]) importData(event.target.files[0]);
+      event.target.value = "";
+    }
+    if (event.target.closest("#estimateForm")) refreshEstimateTotals();
+  });
+
+  document.addEventListener("input", function (event) {
+    if (event.target.id === "estimateForm" || event.target.closest("#estimateForm")) {
+      refreshEstimateTotals();
+    }
+  });
+
+  document.addEventListener("change", function (event) {
+    if (event.target.closest("#estimateForm")) refreshEstimateTotals();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !modalBackdrop.hidden) closeModal();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
