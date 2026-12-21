@@ -1,0 +1,8 @@
+services:
+  plumbing-estimate:
+    build: .
+    image: baas-plumbing-estimate:1.0.0
+    container_name: plumbing-estimate
+    ports:
+      - "4499:80"
+    restart: unless-stopped
